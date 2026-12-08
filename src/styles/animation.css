@@ -1,0 +1,771 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.heart-stage-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000000;
+  overflow: hidden;
+}
+
+.heart-particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Frase CENTRADA dentro del corazón */
+.love-message-overlay.inside-heart {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Centrado vertical adaptado al centro del corazón */
+  padding-bottom: 10vh; 
+  pointer-events: none;
+  z-index: 2;
+}
+
+.love-message-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  user-select: none;
+  will-change: opacity, transform;
+}
+
+.love-message-line {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: 0.1em;
+  color: #ffe6f7;
+  line-height: 1.35;
+  text-shadow:
+    0 0 10px rgba(255, 66, 179, 0.95),
+    0 0 24px rgba(255, 42, 133, 0.7),
+    0 0 45px rgba(184, 77, 255, 0.5);
+}
+
+.love-message-line.highlight {
+  font-size: clamp(1.6rem, 3.8vw, 2.7rem);
+  color: #ffc4e7;
+}
+
+/* Contenedor de scroll */
+.scroll-timeline-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  z-index: 3;
+}
+
+.scroll-timeline-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-timeline-spacer {
+  width: 100%;
+  height: 520vh; /* Un poco más largo para disfrutar del regalo y fuegos */
+}
+
+/* HUD */
+.heart-debug-hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.heart-debug-hud button {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.heart-debug-hud button:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+
+/* Zona interactiva inferior izquierda/cercana al botón */
+.experience-launcher-zone {
+  position: fixed;
+  bottom: 28px;
+  left: 28px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.experience-invite-callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  animation: inviteFloat 2.4s ease-in-out infinite;
+}
+
+.experience-invite-card {
+  max-width: 270px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(20, 10, 18, 0.88);
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 0 18px rgba(255, 46, 76, 0.25);
+  backdrop-filter: blur(10px);
+}
+
+.experience-invite-text {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #fff6e5;
+}
+
+.experience-invite-inline-btn {
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ffd166;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.experience-invite-inline-btn:hover {
+  color: #ffe8a3;
+}
+
+.experience-invite-arrow {
+  width: 38px;
+  height: 38px;
+  margin-left: 22px;
+  color: #ffd166;
+  filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.65));
+}
+
+.experience-start-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 102, 0.65);
+  background: linear-gradient(135deg, #d91b38 0%, #a81028 100%);
+  color: #fff8eb;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(255, 46, 76, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.experience-start-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.08);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(255, 209, 102, 0.45);
+}
+
+.experience-start-btn:active {
+  transform: scale(0.98);
+}
+
+@keyframes inviteFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+
+/* Banner central previo a la invitación */
+.welcome-banner-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.welcome-banner-card {
+  width: min(92vw, 480px);
+  padding: 28px 24px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(
+    160deg,
+    rgba(36, 10, 20, 0.94) 0%,
+    rgba(14, 14, 24, 0.96) 100%
+  );
+  border: 1px solid rgba(255, 209, 102, 0.5);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.75),
+    0 0 28px rgba(255, 46, 76, 0.25);
+  animation: bannerPopIn 0.35s ease-out;
+}
+
+.welcome-banner-tag {
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ffd166;
+  margin-bottom: 10px;
+}
+
+.welcome-banner-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.5rem, 4.2vw, 2.2rem);
+  font-weight: 800;
+  color: #fff8eb;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.welcome-banner-name {
+  color: #ff6b9d;
+}
+
+.welcome-banner-copy {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: clamp(0.95rem, 2.5vw, 1.08rem);
+  line-height: 1.55;
+  color: rgba(255, 246, 229, 0.9);
+  margin-bottom: 22px;
+}
+
+.welcome-banner-next-btn {
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 102, 0.7);
+  background: linear-gradient(135deg, #d91b38 0%, #a81028 100%);
+  color: #fff8eb;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 46, 76, 0.35);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.welcome-banner-next-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.08);
+}
+
+@keyframes bannerPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* Recuerdos flotantes uno a uno durante la formación del corazón */
+.memory-slides-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.memory-card {
+  width: min(82vw, 460px);
+  padding: 8px 8px 12px;
+  border-radius: 16px;
+  background: rgba(22, 12, 18, 0.58);
+  border: 1px solid rgba(255, 209, 102, 0.42);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(255, 46, 76, 0.22);
+  backdrop-filter: blur(4px);
+  will-change: transform, opacity;
+}
+
+.memory-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.memory-card-caption {
+  margin-top: 8px;
+  padding: 0 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12.5px;
+  font-style: italic;
+  text-align: center;
+  color: #fff6e5;
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.35);
+}
+
+/* Icono lateral fuera del corazón ("Tócame") */
+.touch-me-trigger {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 209, 102, 0.65);
+  background: linear-gradient(
+    160deg,
+    rgba(42, 12, 22, 0.92) 0%,
+    rgba(16, 14, 24, 0.95) 100%
+  );
+  color: #fff6e5;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.75),
+    0 0 20px rgba(255, 46, 76, 0.35);
+  backdrop-filter: blur(8px);
+  animation: touchMePulse 2.2s ease-in-out infinite;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.touch-me-trigger:hover {
+  transform: translateY(-50%) scale(1.06);
+  border-color: #ffd166;
+}
+
+.touch-me-icon {
+  font-size: 22px;
+  line-height: 1;
+  color: #ffd166;
+  filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.6));
+}
+
+.touch-me-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffe6f7;
+}
+
+/* Ventanita modal emotiva */
+.emotional-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(5px);
+}
+
+.emotional-modal-card {
+  position: relative;
+  width: min(92vw, 440px);
+  padding: 28px 24px 24px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(
+    165deg,
+    rgba(38, 11, 20, 0.96) 0%,
+    rgba(14, 14, 22, 0.98) 100%
+  );
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(255, 46, 76, 0.28);
+  animation: bannerPopIn 0.28s ease-out;
+}
+
+.emotional-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff6e5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.emotional-modal-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.emotional-modal-badge {
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #ffd166;
+  margin-bottom: 12px;
+}
+
+.emotional-modal-quote {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 2.8vw, 1.22rem);
+  line-height: 1.6;
+  color: #fff8eb;
+  margin-bottom: 18px;
+}
+
+.emotional-modal-signature {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: #ff85b3;
+}
+
+@keyframes touchMePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.75),
+      0 0 16px rgba(255, 209, 102, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.75),
+      0 0 28px rgba(255, 209, 102, 0.65);
+  }
+}
+
+@media (max-width: 640px) {
+  .touch-me-trigger {
+    right: 12px;
+    top: auto;
+    bottom: 28px;
+    transform: none;
+    padding: 10px 12px;
+  }
+
+  .touch-me-trigger:hover {
+    transform: scale(1.05);
+  }
+}
+/* Encabezado / etiqueta superior ("Para ti") */
+.emotional-modal-badge {
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffd166;
+  margin-bottom: 14px;
+}
+
+/* Contenedor que reserva el alto sin saltos mientras se escribe */
+.emotional-modal-personal-wrapper {
+  position: relative;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 209, 102, 0.25);
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+/* Tamaño y tipografía del párrafo principal */
+.emotional-modal-personal {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.96rem, 2.5vw, 1.08rem);
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  color: rgba(255, 246, 229, 0.94);
+  margin: 0;
+}
+
+.emotional-modal-ghost {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.emotional-modal-typed {
+  position: absolute;
+  top: 14px; /* coincide con el padding-top del wrapper */
+  left: 0;
+  right: 0;
+}
+
+/* Firma final ("Con todo mi cariño ♥") */
+.emotional-modal-signature {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.95rem, 2.3vw, 1.05rem);
+  font-style: italic;
+  color: #ff85b3;
+  text-align: right;
+  margin-top: 4px;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.emotional-modal-signature.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.emotional-modal-signature.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cursor de máquina de escribir */
+.typewriter-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  font-family: system-ui, sans-serif;
+  font-weight: 300;
+  color: #ffd166;
+  animation: cursorBlink 0.75s steps(1, end) infinite;
+}
+
+.typewriter-cursor.is-done {
+  opacity: 0.35;
+  animation: none;
+}
+
+@keyframes cursorBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+
+.welcome-banner-hint {
+  margin: 10px 0 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(255, 245, 247, 0.92);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+}
+
+
+.touch-me-callout-wrapper {
+  position: fixed;
+  right: clamp(16px, 3vw, 36px);
+  bottom: clamp(18px, 3.5vh, 38px);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.25s ease;
+}
+
+.touch-me-cloud-bubble {
+  position: relative;
+  width: clamp(190px, 24vw, 248px);
+  height: clamp(96px, 12vw, 124px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: touchMeFloat 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.touch-me-cloud-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.touch-me-cloud-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: translateY(-5px);
+  padding: 0 18px;
+}
+
+.touch-me-cloud-ey {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1;
+  color: #1d5cff;
+  -webkit-text-stroke: 1.4px #14161f;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(20, 22, 31, 0.25);
+}
+
+.touch-me-cloud-sub {
+  margin-top: 2px;
+  font-size: clamp(0.76rem, 1.15vw, 0.96rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #14161f;
+}
+
+.touch-me-spark {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 3;
+}
+
+.touch-me-spark span {
+  width: 12px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffd12e;
+  border: 1.5px solid #14161f;
+}
+
+.touch-me-spark-left {
+  left: 10px;
+  transform: rotate(-28deg);
+}
+
+.touch-me-spark-right {
+  right: 10px;
+  transform: rotate(28deg);
+}
+
+.touch-me-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 158px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 2.5px solid #14161f;
+  background: linear-gradient(180deg, #ff4b4b 0%, #e11d2a 62%, #b8111c 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: clamp(1rem, 1.45vw, 1.22rem);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 5px 0 #7a0911,
+    0 12px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.touch-me-trigger:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.touch-me-trigger:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 #7a0911,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes touchMeFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-me-cloud-bubble {
+    animation: none;
+  }
+}
+
+
+
